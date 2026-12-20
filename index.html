@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#24105c">
+<title>Mantra 108</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3efff;color:#24105c;
+font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#24105c,#7c3aed);
+color:white;text-align:center;padding:28px 15px;
+border-radius:0 0 28px 28px}
+header h1{margin:0;font-size:28px}
+main{max-width:460px;margin:auto;padding:18px}
+.card{background:white;border-radius:20px;padding:20px;
+margin-bottom:16px;box-shadow:0 5px 20px #24105c12}
+label{display:block;font-weight:bold;margin:12px 0 7px}
+select,input{width:100%;padding:13px;border:1px solid #ddd;
+border-radius:12px;font-size:16px;background:white}
+.count{text-align:center;font-size:65px;font-weight:bold;
+color:#7c3aed;margin:15px 0}
+.center{text-align:center}
+.progress{height:12px;background:#eee;border-radius:20px;
+overflow:hidden;margin:18px 0}
+#bar{height:100%;width:0;background:#8b5cf6}
+button{padding:15px;border:0;border-radius:13px;
+font-size:16px;font-weight:bold;cursor:pointer}
+.start{width:100%;background:#6d28d9;color:white}
+.pause{flex:1;background:#ede9fe;color:#5b21b6}
+.reset{flex:1;background:#fee2e2;color:#991b1b}
+.row{display:flex;gap:10px;margin-top:12px}
+.status{color:#15803d;text-align:center;font-weight:bold}
+.small{text-align:center;color:#777;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>ॐ MANTRA 108</h1>
+<p>Voice Controlled Japa Counter</p>
+</header>
+<main>
+<div class="card">
+<label>मंत्र चुनें</label>
+<select id="mantra">
+<option value="ॐ नमः शिवाय">ॐ नमः शिवाय</option>
+<option value="जय श्री राम">जय श्री राम</option>
+<option value="हरे कृष्ण">हरे कृष्ण</option>
+<option value="ॐ">ॐ</option>
+</select>
+<label>भाषा चुनें</label>
+<select id="lang">
+<option value="hi-IN">हिंदी</option>
+<option value="en-IN">English</option>
+</select>
+<label>जाप लक्ष्य</label>
+<select id="goal">
+<option value="108">108 बार</option>
+<option value="1000">1000 बार</option>
+<option value="1001">1001 बार</option>
+<option value="custom">अपना लक्ष्य</option>
+</select>
+<input id="custom" type="number" min="1"
+placeholder="अपनी संख्या लिखें" hidden>
+</div>
+
+<div class="card">
+<p class="small">आपका मंत्र</p>
+<h2 class="center" id="chosen">ॐ नमः शिवाय</h2>
+<div class="count" id="count">0</div>
+<p class="center" id="targetText">लक्ष्य: 108</p>
+<div class="progress"><div id="bar"></div></div>
+<p class="status" id="status">जाप शुरू करने के लिए तैयार</p>
+<button class="start" id="start">🎙️ जाप शुरू करें</button>
+<div class="row">
+<button class="pause" id="pause">Pause</button>
+<button class="reset" id="reset">Reset</button>
+</div>
+<p class="small" id="heard">आवाज पहचानने का इंतजार है</p>
+</div>
+<div class="card center">
+<h3>आज का जाप</h3>
+<strong id="today">0</strong> बार
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let count=0,rec=null,running=false,paused=false;
+const storage="mantra108-session";
+function goal(){
+return $("goal").value==="custom"?
+Math.max(1,Number($("custom").value)||108):
+Number($("goal").value);
+}
+function render(){
+$("count").textContent=count;
+$("targetText").textContent="लक्ष्य: "+goal();
+$("chosen").textContent=$("mantra").value;
+$("bar").style.width=Math.min(100,count/goal()*100)+"%";
+$("today").textContent=count;
+localStorage.setItem(storage,JSON.stringify({
+date:new Date().toDateString(),count
+}));
+}
+function alarm(){
+try{
+const a=new AudioContext();
+[880,660,880].forEach((f,i)=>{
+const o=a.createOscillator(),g=a.createGain();
+o.frequency.value=f;o.connect(g);g.connect(a.destination);
+g.gain.value=.2;
+o.start(a.currentTime+i*.4);
+o.stop(a.currentTime+i*.4+.25);
+});
+if(navigator.vibrate)navigator.vibrate([300,150,300,150,500]);
+}catch(e){}
+}
+function stop(){
+if(rec){try{rec.stop()}catch(e){}}
+running=false;
+$("start").textContent="🎙️ जाप शुरू करें";
+}
+function finish(){
+stop();paused=false;
+$("status").textContent="🎉 आपका जाप पूरा हुआ!";
+alarm();
+alert("बधाई हो! आपका जाप पूरा हुआ।");
+}
+function add(n){
+count+=n;
+render();
+if(count>=goal())finish();
+}
+function start(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){
+alert("Voice Recognition के लिए Android Chrome इस्तेमाल करें।");
+return;
+}
+if(running)return;
+rec=new SR();
+rec.lang=$("lang").value;
+rec.continuous=true;
+rec.interimResults=false;
+rec.onstart=()=>{
+running=true;paused=false;
+$("status").textContent="🎙️ सुन रहा हूँ... मंत्र बोलिए";
+$("start").textContent="🎙️ सुन रहा हूँ";
+};
+rec.onresult=e=>{
+for(let i=e.resultIndex;i<e.results.length;i++){
+if(!e.results[i].isFinal)continue;
+const heard=e.results[i][0].transcript.trim();
+$("heard").textContent="पहचाना: "+heard;
+const norm=s=>s.toLowerCase().replace(/[।,!?]/g," ")
+.replace(/\s+/g," ").trim();
+const phrase=norm($("mantra").value);
+const text=norm(heard);
+if(phrase==="ॐ"){
+const matches=text.match(/ॐ/g);
+if(matches)add(matches.length);
+}else{
+const safe=phrase.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const matches=text.match(new RegExp(safe,"g"));
+if(matches)add(matches.length);
+}
+}
+};
+rec.onerror=e=>{
+$("status").textContent="माइक समस्या: "+e.error;
+};
+rec.onend=()=>{
+running=false;
+$("start").textContent="🎙️ जाप शुरू करें";
+if(!paused && count<goal())
+$("status").textContent="माइक बंद हुआ। फिर Start दबाएं।";
+};
+try{rec.start()}catch(e){}
+}
+$("start").onclick=start;
+$("pause").onclick=()=>{
+if(running){
+paused=true;stop();
+$("status").textContent="जाप रोका गया";
+}else if(paused)start();
+};
+$("reset").onclick=()=>{
+stop();count=0;paused=false;
+$("status").textContent="गिनती रीसेट हुई";
+render();
+};
+$("mantra").onchange=render;
+$("goal").onchange=()=>{
+$("custom").hidden=$("goal").value!=="custom";
+render();
+};
+$("custom").oninput=render;
+$("lang").onchange=()=>{
+if(running){paused=true;stop();}
+};
+try{
+const old=JSON.parse(localStorage.getItem(storage));
+if(old&&old.date===new Date().toDateString())
+count=old.count||0;
+}catch(e){}
+render();
+</script>
+</body>
+</html>
