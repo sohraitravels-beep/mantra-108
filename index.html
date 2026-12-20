@@ -5,179 +5,301 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#24105c">
-<title>Mantra 108</title>
+<title>MANTRA 108 | Universal Japa Counter</title>
+<link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3efff;color:#24105c;
-font-family:Arial,sans-serif}
-header{background:linear-gradient(135deg,#24105c,#7c3aed);
-color:white;text-align:center;padding:28px 15px;
-border-radius:0 0 28px 28px}
+body{margin:0;background:#f4f0ff;color:#24105c;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#190b45,#7138d5);
+color:white;text-align:center;padding:25px 15px;border-radius:0 0 25px 25px}
 header h1{margin:0;font-size:28px}
-main{max-width:460px;margin:auto;padding:18px}
-.card{background:white;border-radius:20px;padding:20px;
-margin-bottom:16px;box-shadow:0 5px 20px #24105c12}
+header p{margin-bottom:0;color:#ddd2ff}
+main{max-width:520px;margin:auto;padding:15px}
+.card{background:white;padding:18px;border-radius:19px;
+margin-bottom:15px;box-shadow:0 4px 18px #24105c10}
+h2{font-size:19px;margin-top:0}
 label{display:block;font-weight:bold;margin:12px 0 7px}
-select,input{width:100%;padding:13px;border:1px solid #ddd;
-border-radius:12px;font-size:16px;background:white}
-.count{text-align:center;font-size:65px;font-weight:bold;
-color:#7c3aed;margin:15px 0}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;
+border-radius:11px;font-size:16px;background:white;color:#24105c}
+textarea{min-height:85px;resize:vertical}
+button{padding:13px;border:0;border-radius:12px;font-size:15px;
+font-weight:bold;cursor:pointer}
+.primary{background:#6d28d9;color:white;width:100%}
+.secondary{background:#ede9fe;color:#5b21b6}
+.danger{background:#fee2e2;color:#991b1b}
+.row{display:flex;gap:9px;margin-top:10px}
+.row button{flex:1}
+.count{font-size:62px;font-weight:bold;text-align:center;
+color:#7138d5;margin:15px 0}
 .center{text-align:center}
-.progress{height:12px;background:#eee;border-radius:20px;
-overflow:hidden;margin:18px 0}
-#bar{height:100%;width:0;background:#8b5cf6}
-button{padding:15px;border:0;border-radius:13px;
-font-size:16px;font-weight:bold;cursor:pointer}
-.start{width:100%;background:#6d28d9;color:white}
-.pause{flex:1;background:#ede9fe;color:#5b21b6}
-.reset{flex:1;background:#fee2e2;color:#991b1b}
-.row{display:flex;gap:10px;margin-top:12px}
-.status{color:#15803d;text-align:center;font-weight:bold}
-.small{text-align:center;color:#777;font-size:13px}
+.progress{height:12px;background:#eee;border-radius:20px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#ec4899)}
+.status{text-align:center;color:#16803d;font-weight:bold}
+.small{font-size:13px;color:#777}
+.chip{display:inline-block;background:#ede9fe;color:#5b21b6;
+padding:7px 10px;border-radius:20px;margin:3px;font-size:12px}
+.history{border-bottom:1px solid #eee;padding:10px 0}
+.hidden{display:none}
+#heard{background:#f5f3ff;padding:12px;border-radius:10px;
+overflow-wrap:anywhere}
+footer{text-align:center;color:#888;padding:20px;font-size:12px}
 </style>
 </head>
 <body>
 <header>
 <h1>ॐ MANTRA 108</h1>
-<p>Voice Controlled Japa Counter</p>
+<p>Universal Mantra & Voice Japa Counter</p>
+<span class="chip">VOICE JAPA</span>
+<span class="chip">UNIVERSAL LIBRARY</span>
 </header>
+
 <main>
 <div class="card">
-<label>मंत्र चुनें</label>
-<select id="mantra">
-<option value="ॐ नमः शिवाय">ॐ नमः शिवाय</option>
-<option value="जय श्री राम">जय श्री राम</option>
-<option value="हरे कृष्ण">हरे कृष्ण</option>
-<option value="ॐ">ॐ</option>
+<h2>🌍 Mantra Library</h2>
+<label>परंपरा / Category</label>
+<select id="category">
+<option>सभी मंत्र</option>
+<option>शिव मंत्र</option>
+<option>विष्णु एवं कृष्ण मंत्र</option>
+<option>देवी एवं शक्ति मंत्र</option>
+<option>गायत्री मंत्र</option>
+<option>बौद्ध मंत्र</option>
+<option>सिख प्रार्थना</option>
+<option>जैन मंत्र</option>
+<option>तांत्रिक एवं बीज मंत्र</option>
+<option>अन्य विश्व प्रार्थनाएं</option>
+<option>मेरे अपने मंत्र</option>
 </select>
-<label>भाषा चुनें</label>
+
+<label>मंत्र खोजें या चुनें</label>
+<input id="search" placeholder="मंत्र का नाम खोजें...">
+<select id="library"></select>
+
+<label>मंत्र का पूरा टेक्स्ट</label>
+<textarea id="mantra" placeholder="यहाँ अपना पूरा मंत्र लिखें"></textarea>
+
+<button class="secondary" id="addMantra" style="width:100%">
+＋ अपना मंत्र सेव करें
+</button>
+<p class="small">अपना मंत्र जोड़ें और भविष्य में दोबारा इस्तेमाल करें।</p>
+</div>
+
+<div class="card">
+<h2>🎙️ Voice Japa Counter</h2>
+<label>Voice Recognition Language</label>
 <select id="lang">
-<option value="hi-IN">हिंदी</option>
-<option value="en-IN">English</option>
+<option value="hi-IN">हिंदी (India)</option>
+<option value="sa-IN">संस्कृत (यदि उपलब्ध हो)</option>
+<option value="en-IN">English (India)</option>
+<option value="en-US">English (US)</option>
+<option value="bn-IN">বাংলা</option>
+<option value="ta-IN">தமிழ்</option>
+<option value="te-IN">తెలుగు</option>
 </select>
-<label>जाप लक्ष्य</label>
+
+<label>जाप का लक्ष्य</label>
 <select id="goal">
 <option value="108">108 बार</option>
 <option value="1000">1000 बार</option>
 <option value="1001">1001 बार</option>
+<option value="10000">10000 बार</option>
 <option value="custom">अपना लक्ष्य</option>
 </select>
-<input id="custom" type="number" min="1"
-placeholder="अपनी संख्या लिखें" hidden>
-</div>
+<input id="custom" class="hidden" type="number" min="1"
+placeholder="अपना लक्ष्य लिखें">
 
-<div class="card">
-<p class="small">आपका मंत्र</p>
-<h2 class="center" id="chosen">ॐ नमः शिवाय</h2>
+<p class="center small">CURRENT MANTRA</p>
+<h2 class="center" id="display">ॐ नमः शिवाय</h2>
 <div class="count" id="count">0</div>
 <p class="center" id="targetText">लक्ष्य: 108</p>
 <div class="progress"><div id="bar"></div></div>
 <p class="status" id="status">जाप शुरू करने के लिए तैयार</p>
-<button class="start" id="start">🎙️ जाप शुरू करें</button>
+
+<button class="primary" id="start">🎙️ Voice से जाप शुरू करें</button>
 <div class="row">
-<button class="pause" id="pause">Pause</button>
-<button class="reset" id="reset">Reset</button>
+<button class="secondary" id="pause">Pause</button>
+<button class="danger" id="reset">Reset</button>
 </div>
-<p class="small" id="heard">आवाज पहचानने का इंतजार है</p>
+<div class="row">
+<button class="secondary" id="minus">− 1</button>
+<button class="secondary" id="plus">＋ 1</button>
 </div>
-<div class="card center">
-<h3>आज का जाप</h3>
-<strong id="today">0</strong> बार
+<p class="small">आवाज से पहचाना गया टेक्स्ट:</p>
+<div id="heard">अभी कोई आवाज नहीं पहचानी गई।</div>
+<p class="small">Voice Recognition में मंत्र की पहचान गलत हो सकती है। मैनुअल काउंट से सुधार सकते हैं।</p>
+</div>
+
+<div class="card">
+<h2>📿 Japa Progress</h2>
+<p>आज का जाप: <b id="today">0</b></p>
+<p>सेशन का लक्ष्य: <b id="sessionTarget">108</b></p>
+<button class="secondary" id="saveSession" style="width:100%">
+सेशन हिस्ट्री में सेव करें
+</button>
+</div>
+
+<div class="card">
+<h2>📖 Japa History</h2>
+<div id="history"><p class="small">अभी कोई सेशन सेव नहीं है।</p></div>
+<button class="danger" id="clearHistory" style="width:100%;margin-top:12px">
+History साफ करें
+</button>
 </div>
 </main>
+<footer>MANTRA 108 • Universal Japa Counter</footer>
+
 <script>
 const $=id=>document.getElementById(id);
-let count=0,rec=null,running=false,paused=false;
-const storage="mantra108-session";
-function goal(){
+const KEY="mantra108_v2";
+const HISTORY="mantra108_history";
+const DEFAULTS=[
+["शिव मंत्र","ॐ नमः शिवाय"],
+["शिव मंत्र","महामृत्युंजय मंत्र: ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम् उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय मामृतात्"],
+["विष्णु एवं कृष्ण मंत्र","ॐ नमो भगवते वासुदेवाय"],
+["विष्णु एवं कृष्ण मंत्र","हरे कृष्ण हरे कृष्ण कृष्ण कृष्ण हरे हरे हरे राम हरे राम राम राम हरे हरे"],
+["विष्णु एवं कृष्ण मंत्र","ॐ नमो नारायणाय"],
+["देवी एवं शक्ति मंत्र","ॐ दुं दुर्गायै नमः"],
+["देवी एवं शक्ति मंत्र","ॐ ऐं ह्रीं क्लीं चामुण्डायै विच्चे"],
+["गायत्री मंत्र","ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि धियो यो नः प्रचोदयात्"],
+["बौद्ध मंत्र","ॐ मणि पद्मे हूँ"],
+["बौद्ध मंत्र","बुद्धं शरणं गच्छामि"],
+["सिख प्रार्थना","इक ओंकार सतनाम"],
+["जैन मंत्र","णमो अरिहंताणं णमो सिद्धाणं णमो आयरियाणं णमो उवज्झायाणं णमो लोए सव्वसाहूणं"],
+["तांत्रिक एवं बीज मंत्र","ॐ ह्रीं नमः"],
+["तांत्रिक एवं बीज मंत्र","ॐ श्रीं महालक्ष्म्यै नमः"]
+];
+let customMantras=JSON.parse(localStorage.getItem("mantra108_custom")||"[]");
+let count=0,recognition=null,running=false,paused=false;
+let sessionSaved=false;
+
+function allMantras(){
+return [...DEFAULTS,...customMantras];
+}
+function populate(){
+const cat=$("category").value;
+const q=$("search").value.trim().toLowerCase();
+const list=allMantras().filter(x=>
+(cat==="सभी मंत्र" || (cat==="मेरे अपने मंत्र"?
+customMantras.includes(x):x[0]===cat)) &&
+(x[1].toLowerCase().includes(q)||x[0].toLowerCase().includes(q))
+);
+$("library").innerHTML="";
+list.forEach(x=>{
+const o=document.createElement("option");
+o.value=x[1];o.textContent=x[1]+" ("+x[0]+")";
+$("library").appendChild(o);
+});
+if(list.length){
+$("mantra").value=list[0][1];
+$("display").textContent=list[0][1];
+}
+}
+function target(){
 return $("goal").value==="custom"?
-Math.max(1,Number($("custom").value)||108):
-Number($("goal").value);
+Math.max(1,Number($("custom").value)||108):Number($("goal").value);
 }
 function render(){
 $("count").textContent=count;
-$("targetText").textContent="लक्ष्य: "+goal();
-$("chosen").textContent=$("mantra").value;
-$("bar").style.width=Math.min(100,count/goal()*100)+"%";
 $("today").textContent=count;
-localStorage.setItem(storage,JSON.stringify({
+$("targetText").textContent="लक्ष्य: "+target();
+$("sessionTarget").textContent=target();
+$("bar").style.width=Math.min(100,count/target()*100)+"%";
+$("display").textContent=$("mantra").value;
+localStorage.setItem(KEY,JSON.stringify({
 date:new Date().toDateString(),count
 }));
 }
+function stop(){
+if(recognition){
+try{recognition.stop()}catch(e){}
+}
+running=false;
+$("start").textContent="🎙️ Voice से जाप शुरू करें";
+}
 function alarm(){
 try{
-const a=new AudioContext();
-[880,660,880].forEach((f,i)=>{
-const o=a.createOscillator(),g=a.createGain();
-o.frequency.value=f;o.connect(g);g.connect(a.destination);
+const ctx=new AudioContext();
+[880,660,880,660,880].forEach((f,i)=>{
+const o=ctx.createOscillator();
+const g=ctx.createGain();
+o.frequency.value=f;o.connect(g);g.connect(ctx.destination);
 g.gain.value=.2;
-o.start(a.currentTime+i*.4);
-o.stop(a.currentTime+i*.4+.25);
+o.start(ctx.currentTime+i*.35);
+o.stop(ctx.currentTime+i*.35+.22);
 });
-if(navigator.vibrate)navigator.vibrate([300,150,300,150,500]);
 }catch(e){}
-}
-function stop(){
-if(rec){try{rec.stop()}catch(e){}}
-running=false;
-$("start").textContent="🎙️ जाप शुरू करें";
+if(navigator.vibrate)navigator.vibrate([300,150,300,150,500]);
 }
 function finish(){
 stop();paused=false;
-$("status").textContent="🎉 आपका जाप पूरा हुआ!";
+$("status").textContent="🎉 आपका जाप लक्ष्य पूरा हुआ!";
 alarm();
-alert("बधाई हो! आपका जाप पूरा हुआ।");
+alert("बधाई! आपका मंत्र जाप पूरा हुआ।");
 }
 function add(n){
-count+=n;
+if(n<0 && count===0)return;
+count=Math.max(0,count+n);
+sessionSaved=false;
 render();
-if(count>=goal())finish();
+if(count>=target())finish();
+}
+function normalize(s){
+return s.toLowerCase()
+.replace(/[।,!?;:।॥।]/g," ")
+.replace(/\s+/g," ").trim();
+}
+function countMatches(text,phrase){
+if(!phrase)return 0;
+const safe=phrase.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const re=new RegExp(safe,"g");
+return (text.match(re)||[]).length;
 }
 function start(){
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){
-alert("Voice Recognition के लिए Android Chrome इस्तेमाल करें।");
+alert("इस ब्राउज़र में Voice Recognition उपलब्ध नहीं है। Android Chrome का इस्तेमाल करें।");
 return;
 }
+const phrase=normalize($("mantra").value);
+if(!phrase){
+alert("पहले मंत्र लिखें या चुनें।");return;
+}
 if(running)return;
-rec=new SR();
-rec.lang=$("lang").value;
-rec.continuous=true;
-rec.interimResults=false;
-rec.onstart=()=>{
+recognition=new SR();
+recognition.lang=$("lang").value;
+recognition.continuous=true;
+recognition.interimResults=false;
+recognition.maxAlternatives=3;
+recognition.onstart=()=>{
 running=true;paused=false;
 $("status").textContent="🎙️ सुन रहा हूँ... मंत्र बोलिए";
 $("start").textContent="🎙️ सुन रहा हूँ";
 };
-rec.onresult=e=>{
+recognition.onresult=e=>{
 for(let i=e.resultIndex;i<e.results.length;i++){
-if(!e.results[i].isFinal)continue;
-const heard=e.results[i][0].transcript.trim();
-$("heard").textContent="पहचाना: "+heard;
-const norm=s=>s.toLowerCase().replace(/[।,!?]/g," ")
-.replace(/\s+/g," ").trim();
-const phrase=norm($("mantra").value);
-const text=norm(heard);
-if(phrase==="ॐ"){
-const matches=text.match(/ॐ/g);
-if(matches)add(matches.length);
-}else{
-const safe=phrase.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
-const matches=text.match(new RegExp(safe,"g"));
-if(matches)add(matches.length);
+const result=e.results[i];
+if(!result.isFinal)continue;
+const heard=result[0].transcript;
+$("heard").textContent=heard;
+const targetPhrase=normalize($("mantra").value);
+let matches=0;
+for(let a=0;a<result.length;a++){
+matches=Math.max(matches,countMatches(
+normalize(result[a].transcript),targetPhrase));
 }
+if(matches>0)add(matches);
 }
 };
-rec.onerror=e=>{
-$("status").textContent="माइक समस्या: "+e.error;
+recognition.onerror=e=>{
+$("status").textContent="Voice समस्या: "+e.error;
 };
-rec.onend=()=>{
+recognition.onend=()=>{
 running=false;
-$("start").textContent="🎙️ जाप शुरू करें";
-if(!paused && count<goal())
-$("status").textContent="माइक बंद हुआ। फिर Start दबाएं।";
+$("start").textContent="🎙️ Voice से जाप शुरू करें";
+if(!paused && count<target())
+$("status").textContent="माइक बंद हुआ। दोबारा Start दबाएं।";
 };
-try{rec.start()}catch(e){}
+try{recognition.start()}catch(e){}
 }
 $("start").onclick=start;
 $("pause").onclick=()=>{
@@ -187,24 +309,76 @@ $("status").textContent="जाप रोका गया";
 }else if(paused)start();
 };
 $("reset").onclick=()=>{
-stop();count=0;paused=false;
-$("status").textContent="गिनती रीसेट हुई";
+stop();count=0;paused=false;sessionSaved=false;
+$("status").textContent="गिनती रीसेट हो गई";
 render();
 };
-$("mantra").onchange=render;
+$("plus").onclick=()=>add(1);
+$("minus").onclick=()=>add(-1);
+$("category").onchange=populate;
+$("search").oninput=populate;
+$("library").onchange=()=>{
+$("mantra").value=$("library").value;
+$("display").textContent=$("mantra").value;
+};
+$("mantra").oninput=()=>{
+$("display").textContent=$("mantra").value;
+};
 $("goal").onchange=()=>{
-$("custom").hidden=$("goal").value!=="custom";
+$("custom").classList.toggle("hidden",$("goal").value!=="custom");
 render();
 };
 $("custom").oninput=render;
 $("lang").onchange=()=>{
 if(running){paused=true;stop();}
 };
+$("addMantra").onclick=()=>{
+const text=$("mantra").value.trim();
+if(!text){alert("पहले अपना मंत्र लिखें।");return;}
+const category=prompt("इस मंत्र की Category लिखें:","मेरे अपने मंत्र");
+if(category===null)return;
+const item=[category.trim()||"मेरे अपने मंत्र",text];
+if(!customMantras.some(x=>x[1]===text)){
+customMantras.push(item);
+localStorage.setItem("mantra108_custom",JSON.stringify(customMantras));
+}
+populate();
+$("mantra").value=text;
+$("display").textContent=text;
+alert("आपका मंत्र सेव हो गया।");
+};
+function showHistory(){
+const h=JSON.parse(localStorage.getItem(HISTORY)||"[]");
+$("history").innerHTML="";
+if(!h.length){
+$("history").textContent="अभी कोई सेशन सेव नहीं है।";return;
+}
+h.forEach(x=>{
+const d=document.createElement("div");
+d.className="history";
+d.textContent=x.date+" | "+x.mantra+" | "+x.count+" बार";
+$("history").appendChild(d);
+});
+}
+$("saveSession").onclick=()=>{
+const h=JSON.parse(localStorage.getItem(HISTORY)||"[]");
+h.unshift({date:new Date().toLocaleString(),mantra:$("mantra").value,count});
+localStorage.setItem(HISTORY,JSON.stringify(h.slice(0,100)));
+sessionSaved=true;
+showHistory();
+alert("जाप सेशन सेव हो गया।");
+};
+$("clearHistory").onclick=()=>{
+if(confirm("क्या आप पूरी History हटाना चाहते हैं?")){
+localStorage.removeItem(HISTORY);showHistory();
+}
+};
 try{
-const old=JSON.parse(localStorage.getItem(storage));
-if(old&&old.date===new Date().toDateString())
-count=old.count||0;
+const old=JSON.parse(localStorage.getItem(KEY));
+if(old&&old.date===new Date().toDateString())count=old.count||0;
 }catch(e){}
+populate();
+showHistory();
 render();
 </script>
 </body>
