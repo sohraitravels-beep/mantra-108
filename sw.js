@@ -1,5 +1,5 @@
 
-const CACHE = "mantra108-v1";
+const CACHE = "mantra108-v2";
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -18,7 +18,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
-        keys.filter(key => key !== CACHE)
+        keys.filter(key => key.startsWith("mantra108-") && key !== CACHE)
           .map(key => caches.delete(key))
       )
     )
